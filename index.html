@@ -31,7 +31,13 @@ label.f{display:block;margin-top:8px;font-size:14px;color:var(--mu)}.g2{display:
 button.s{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-top:1px solid var(--ln);padding:6px 4px;text-align:left}.ph{max-width:100%;max-height:160px;border-radius:8px;margin-top:6px}.st{font-weight:600}.tabs label{font-size:14px;color:var(--mu)}.tabs select{width:auto;min-width:96px}.tabs input{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:8px;padding:7px;font:inherit}.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.fl select{width:auto;margin:0 6px 6px 0}.rc{display:grid;grid-template-columns:minmax(180px,280px) 1fr;gap:12px}@media(max-width:700px){.rc{grid-template-columns:1fr}}.rc h3{margin:0 0 6px;font-size:17px}#pv{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;overflow:auto;padding:12px}#pv[hidden]{display:none}.pvb{position:sticky;top:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:var(--card);color:var(--tx);padding:8px 12px;border-radius:10px;max-width:800px;margin:0 auto 10px;z-index:2}.pvb span{display:flex;gap:8px;flex-wrap:wrap}#pvp img{display:block;width:100%;max-width:800px;margin:0 auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.5);background:#fff}th{white-space:nowrap}.dd>summary{cursor:pointer;display:inline-block;list-style:none;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px;font-weight:600}.dd>summary::-webkit-details-marker{display:none}.dd>summary::after{content:' ▾'}.dd[open]>summary::after{content:' ▴'}</style></head><body>
 <header><h1>สำรวจข้อบกพร่องห้องพัก (ต้นแบบระบบ)</h1>
-<div class="sub">โครงการบูทิค แบงค็อก สุขุมวิท 5 · เลือกชั้น/ห้อง แล้วกดตำแหน่งบนแปลนเพื่อปักหมุด · ข้อมูลเก็บในเครื่องนี้ ใช้ปุ่มส่งออก Excel เพื่อเก็บข้อมูล</div></header>
+<div class="sub">โครงการบูทิค แบงค็อก สุขุมวิท 5 · เลือกชั้น/ห้อง แล้วกดตำแหน่งบนแปลนเพื่อปักหมุด · ซิงค์ข้อมูลสดข้ามเครื่อง (เมื่อตั้งค่าแล้ว) · ใช้ปุ่มส่งออก Excel เพื่อสำรองข้อมูล</div>
+<div id="sync" class="mu" style="margin-top:6px"></div>
+<div id="syncset" class="card" hidden style="margin-top:8px"><b>ตั้งค่าซิงค์ข้อมูลหลายเครื่องแบบ Real-time</b>
+<ol class="mu" style="margin:6px 0 8px;padding-left:20px"><li>เข้า console.firebase.google.com แล้วสร้างโปรเจกต์ (Add project)</li><li>เมนู Build → Realtime Database → Create Database (เลือก Singapore) → Start in test mode</li><li>แท็บ Rules วางค่าด้านล่างแล้วกด Publish</li><li>คัดลอก URL ฐานข้อมูล (ขึ้นต้น https:// ลงท้าย firebasedatabase.app) มาวางในช่องนี้ แล้วทำแบบเดียวกันบนทุกเครื่อง</li></ol>
+<pre style="background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px;font-size:13px;overflow:auto;margin:0 0 8px">{ "rules": { "defect_room_app": { ".read": true, ".write": true } } }</pre>
+<input type="text" id="sy_url" placeholder="https://ชื่อโปรเจกต์-default-rtdb.asia-southeast1.firebasedatabase.app">
+<div class="row"><button class="b" id="sy_save">บันทึกและเชื่อมต่อ</button><button class="s" id="sy_off">ยกเลิกการซิงค์</button><span class="mu" id="sy_msg"></span></div></div></header>
 <div class="tabs" id="tabs"></div>
 <main><div class="card"><div id="plan"></div><div class="mu">กดบนแปลนเพื่อปักหมุดใหม่ · กดหมุดเพื่อแก้ไข</div><div class="mu" id="lg" style="margin-top:4px"></div></div>
 <div class="card" id="panel"></div></main>
@@ -43,6 +49,22 @@ const IMG={"A":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAA4KCw0LC
 const VAR={"A":["A","A1","A2","A3","A4","A5"],"B1":["B1"],"B2":["B2"],"C":["C1"],"D":["D"],"E":["E1","E2","E3&E7","E","E5","E6","E8","E9","E10","E11","E12"],"H":["H"],"S1":["SUITE-1"],"S2":["SUITE-2"]},DEFP={"A":"A","A1":"A1","A2":"A2","A3":"A3","A4":"A4","A5":"A5","B1":"B1","B2":"B2","C":"C","C1":"C1","D":"D","E1":"E1","E2":"E2","E3":"E3&E7","E4":"E","E5":"E5","E6":"E6","E7":"E3&E7","E8":"E8","E9":"E9","E10":"E10","E11":"E11","E12":"E12","H":"H","S1":"SUITE-1","S2":"SUITE-2"};let rp={},rm={},by='',demo=false;const whosOf=p=>(p.whos&&p.whos.length?p.whos:(p.who?[p.who]:[])).map(w=>w=='SC AR'?'AR':w=='SC MEP'?'MEP':w),whoT=p=>whosOf(p).map(w=>w=='อื่น ๆ'&&p.whoOther?'อื่น ๆ: '+p.whoOther:w).join(', ');const TYPES=Object.keys(DEFP),typeOf=r=>r.type,planOf=r=>DEFP[typeOf(r)]||typeOf(r);
 const ALL=[[801,"E1",8],[802,"E2",8],[803,"E3",8],[804,"E4",8],[805,"E5",8],[806,"E6",8],[807,"E7",8],[808,"E8",8],[809,"E9",8],[810,"E10",8],[811,"E11",8],[812,"E12",8],[818,"A2",8],[819,"S2",8],[821,"D",8],[822,"S1",8],[824,"C1",8],[825,"H",8],[826,"A",8],[827,"A",8],[828,"A",8],[829,"A1",8],[701,"E1",7],[702,"E2",7],[703,"E3",7],[704,"E4",7],[705,"E5",7],[706,"E6",7],[707,"E7",7],[708,"E8",7],[709,"E9",7],[710,"E10",7],[711,"E11",7],[712,"E12",7],[713,"A3",7],[714,"A4",7],[715,"A2",7],[716,"A2",7],[717,"A2",7],[718,"A2",7],[719,"S2",7],[721,"D",7],[722,"S1",7],[724,"C1",7],[725,"H",7],[726,"A",7],[727,"A",7],[728,"A",7],[729,"A1",7],[601,"E1",6],[602,"E2",6],[603,"E3",6],[604,"E4",6],[605,"E5",6],[606,"E6",6],[607,"E7",6],[608,"E8",6],[609,"E9",6],[610,"E10",6],[611,"E11",6],[612,"E12",6],[613,"A3",6],[614,"A4",6],[615,"A2",6],[616,"A2",6],[617,"A2",6],[618,"A2",6],[619,"S2",6],[621,"D",6],[622,"S1",6],[624,"C1",6],[625,"H",6],[626,"A",6],[627,"A",6],[628,"A",6],[629,"A1",6],[501,"E1",5],[502,"E2",5],[503,"E3",5],[504,"E4",5],[505,"E5",5],[506,"E6",5],[507,"E7",5],[508,"E8",5],[509,"E9",5],[510,"E10",5],[511,"E11",5],[512,"E12",5],[513,"A3",5],[514,"A4",5],[515,"A2",5],[516,"A2",5],[517,"A2",5],[518,"A2",5],[519,"S2",5],[521,"D",5],[522,"S1",5],[524,"C1",5],[525,"H",5],[526,"A",5],[527,"A",5],[528,"A",5],[529,"A1",5],[401,"E1",4],[402,"E2",4],[403,"E3",4],[404,"E4",4],[405,"E5",4],[406,"E6",4],[407,"E7",4],[408,"E8",4],[409,"E9",4],[410,"E10",4],[411,"E11",4],[412,"E12",4],[413,"A3",4],[414,"A4",4],[415,"A2",4],[416,"A2",4],[417,"A2",4],[418,"A2",4],[419,"S2",4],[421,"D",4],[422,"S1",4],[424,"C1",4],[425,"H",4],[426,"A",4],[427,"A",4],[428,"A",4],[429,"A1",4],[301,"E1",3],[302,"E2",3],[303,"E3",3],[304,"E4",3],[305,"E5",3],[306,"E6",3],[307,"E7",3],[308,"E8",3],[309,"E9",3],[313,"A3",3],[314,"A4",3],[315,"A2",3],[316,"A2",3],[317,"A2",3],[318,"A2",3],[319,"A2",3],[320,"B2",3],[321,"D",3],[322,"B1",3],[323,"C",3],[324,"C1",3],[325,"H",3],[326,"A",3],[327,"A",3],[328,"A",3],[329,"A1",3],[217,"A2",2],[218,"A2",2],[219,"A2",2],[220,"B2",2],[221,"D",2],[222,"B1",2],[223,"C",2],[224,"C1",2],[225,"H",2],[226,"A",2],[227,"A5",2],[121,"D",1],[122,"B1",1],[123,"C",1],[124,"C1",1],[125,"H",1],[126,"A",1],[127,"A",1]].map(a=>({no:String(a[0]),type:a[1],fl:a[2]})),WHO=['AR','MEP','ID','FUR','อื่น ๆ'];let ci=ALL.findIndex(x=>x.no=='818');
 const DEF=[{"m":"งานสถาปัตยกรรม (Architectural Works)","subs":[{"c":"ARC-01","n":"งานพื้น","i":["พื้นเป็นรอยขีดข่วน","พื้นแตกหรือบิ่น","พื้นไม่เรียบหรือระดับต่างกัน","กระเบื้องกลวง","แนวกระเบื้องไม่ตรง","ยาแนวไม่เต็มหรือไม่สม่ำเสมอ","พื้นไม้หรือ SPC บวม โก่ง หรือแยก","คราบปูน คราบกาว หรือคราบสี","อื่น ๆ"]},{"c":"ARC-02","n":"งานผนัง","i":["สีผนังไม่สม่ำเสมอหรือสีด่าง","ผิวฉาบไม่เรียบหรือเป็นคลื่น","ผนังแตกร้าว","ผนังเป็นหลุมหรือมีรอยกระแทก","ผิวกระเบื้องแตกหรือบิ่น","กระเบื้องกลวง","แนวกระเบื้องไม่ตรง","ยาแนวไม่เต็มหรือไม่เรียบร้อย","รอยต่อผนังกับวงกบไม่เรียบร้อย","คราบสกปรกหรือรอยขีดข่วน","อื่น ๆ"]},{"c":"ARC-03","n":"งานฝ้าเพดาน","i":["สีฝ้าไม่สม่ำเสมอ","ผิวฝ้าไม่เรียบหรือเป็นคลื่น","รอยต่อแผ่นยิปซัมเห็นชัด","ฝ้าแตกร้าว","ฝ้าแอ่นหรือไม่ได้ระดับ","รอยต่อฝ้ากับผนังไม่เรียบร้อย","คราบน้ำหรือสีพอง","ช่องเปิดตรวจสอบงานระบบไม่เรียบร้อย","อื่น ๆ"]},{"c":"ARC-04","n":"งานบัวเชิงผนัง","i":["บัวเป็นรอยหรือสีเสียหาย","แนวบัวไม่ตรง","รอยต่อบัวไม่สนิท","บัวหลุดหรือยึดติดไม่แน่น","มีช่องว่างระหว่างบัวกับพื้นหรือผนัง","สีหรือวัสดุยาแนวไม่เรียบร้อย","รอยต่อบัวกับวงกบไม่เรียบร้อย","อื่น ๆ"]},{"c":"ARC-05","n":"งานประตูและวงกบ","i":["บานประตูเป็นรอยหรือแตกบิ่น","สีบานประตูหรือวงกบไม่สม่ำเสมอ","ประตูเปิด–ปิดติดขัด","ประตูตกหรือเสียดสีกับพื้น","ช่องว่างรอบบานประตูไม่สม่ำเสมอ","บานพับหลวมหรือมีเสียง","มือจับหรือลูกบิดหลวม","ระบบล็อกประตูใช้งานไม่ได้","ยางกันกระแทกหรืออุปกรณ์ไม่ครบ","รอยต่อวงกบกับผนังไม่เรียบร้อย","อื่น ๆ"]},{"c":"ARC-06","n":"งานประตูหน้าต่างอะลูมิเนียมและกระจก","i":["กรอบอะลูมิเนียมเป็นรอย","สีกรอบอะลูมิเนียมเสียหาย","กระจกเป็นรอยหรือมีตำหนิ","กระจกแตกหรือขอบบิ่น","บานเลื่อนติดขัด","มือจับหรือตัวล็อกใช้งานไม่ได้","วงกบไม่ได้ระดับหรือไม่ได้ฉาก","ยาแนวรอบกรอบไม่เต็ม","ซีลยางหลวมหรือชำรุด","น้ำรั่วซึมบริเวณกรอบ","อื่น ๆ"]},{"c":"ARC-07","n":"งานชุดครัว","i":["บานตู้เป็นรอยหรือผิวลอก","บานตู้เอียงหรือช่องว่างไม่เท่ากัน","บานพับหรือรางลิ้นชักติดขัด","มือจับหลวมหรือชำรุด","ท็อปเคาน์เตอร์เป็นรอยหรือบิ่น","รอยต่อท็อปเคาน์เตอร์ไม่เรียบร้อย","ซิลิโคนรอบอ่างล้างจานไม่เต็ม","อ่างล้างจานหรือก๊อกน้ำหลวม","ตู้หรือชั้นวางไม่ได้ระดับ","อุปกรณ์ภายในชุดครัวไม่ครบ","คราบสกปรกภายในตู้","อื่น ๆ"]},{"c":"ARC-08","n":"งานห้องน้ำและสุขภัณฑ์","i":["กระเบื้องแตกหรือบิ่น","กระเบื้องกลวง","แนวกระเบื้องหรือยาแนวไม่เรียบร้อย","พื้นมีน้ำขังหรือระบายน้ำไม่ดี","โถสุขภัณฑ์โยก","น้ำรั่วบริเวณฐานโถสุขภัณฑ์","ก๊อกน้ำหรือฝักบัวหลวม","น้ำรั่วจากข้อต่อสุขภัณฑ์","อุปกรณ์ห้องน้ำติดตั้งไม่ครบ","กระจกเงาเป็นรอยหรือติดตั้งไม่ได้ระดับ","ฉากกั้นอาบน้ำเปิด–ปิดติดขัด","ซิลิโคนหรือยาแนวรอบสุขภัณฑ์ไม่เรียบร้อย","กลิ่นจากท่อระบายน้ำ","อื่น ๆ"]},{"c":"ARC-09","n":"งานระเบียง","i":["กระเบื้องแตกหรือบิ่น","ยาแนวไม่เต็มหรือหลุดล่อน","พื้นมีน้ำขัง","ทิศทางความลาดเอียงไม่เหมาะสม","ท่อระบายน้ำอุดตัน","น้ำรั่วซึมบริเวณประตูหรือผนัง","ราวกันตกหลวมหรือเสียหาย","สีหรือผิวราวกันตกเสียหาย","คราบสกปรกหรือคราบปูน","อื่น ๆ"]}]},{"m":"งานระบบประกอบอาคาร (MEP Works)","subs":[{"c":"MEP-01","n":"งานระบบไฟฟ้าและแสงสว่าง","i":["สวิตช์ไฟใช้งานไม่ได้","เต้ารับไฟฟ้าใช้งานไม่ได้","หน้ากากสวิตช์หรือเต้ารับเอียง","หน้ากากแตกหรือเป็นรอย","โคมไฟไม่ติดหรือกะพริบ","โคมไฟติดตั้งไม่ได้ระดับ","อุปกรณ์ไฟฟ้าติดตั้งไม่ครบ","ตู้ไฟฟ้าหรืออุปกรณ์ป้องกันผิดปกติ","ป้ายระบุวงจรไม่ถูกต้อง","ระบบสายดินหรืออุปกรณ์ป้องกันไม่ผ่านการทดสอบ","อื่น ๆ"]},{"c":"MEP-02","n":"งานระบบประปา","i":["ก๊อกน้ำรั่ว","แรงดันน้ำต่ำ","อัตราการไหลของน้ำผิดปกติ","ข้อต่อท่อน้ำรั่วซึม","วาล์วเปิด–ปิดติดขัด","น้ำไหลไม่หยุด","จุดจ่ายน้ำติดตั้งไม่ตรงตำแหน่ง","อุปกรณ์ยึดท่อหลวม","อื่น ๆ"]},{"c":"MEP-03","n":"งานระบบระบายน้ำ","i":["น้ำระบายช้า","น้ำไหลย้อนกลับ","ท่อหรือข้อต่อรั่ว","Floor Drain หลวมหรือชำรุด","ตะแกรงระบายน้ำติดตั้งไม่ได้ระดับ","ท่อระบายน้ำอุดตัน","มีกลิ่นจากท่อระบายน้ำ","ฝาปิด Cleanout ไม่เรียบร้อย","อื่น ๆ"]},{"c":"MEP-04","n":"งานระบบปรับอากาศ","i":["เครื่องปรับอากาศไม่ทำงาน","เครื่องปรับอากาศไม่เย็น","น้ำหยดจากเครื่องปรับอากาศ","ท่อน้ำทิ้งรั่วหรืออุดตัน","เครื่องมีเสียงดังหรือสั่นสะเทือน","รีโมตควบคุมไม่ทำงาน","แผ่นกรองอากาศสกปรก","หน้ากากเครื่องปรับอากาศหลวม","ฉนวนท่อสารทำความเย็นเสียหาย","ช่องลมจ่ายหรือช่องลมกลับไม่เรียบร้อย","อื่น ๆ"]},{"c":"MEP-05","n":"งานระบบระบายอากาศ","i":["พัดลมดูดอากาศไม่ทำงาน","แรงดูดอากาศต่ำ","พัดลมมีเสียงดังหรือสั่น","หน้ากากช่องลมหลวมหรือแตก","ช่องลมอุดตัน","สวิตช์ควบคุมไม่ทำงาน","มีกลิ่นสะสมในห้อง","อื่น ๆ"]},{"c":"MEP-06","n":"งานระบบสื่อสารและแรงดันต่ำ","i":["เต้ารับ LAN ใช้งานไม่ได้","เต้ารับ TV ใช้งานไม่ได้","สัญญาณอินเทอร์เน็ตหรือโทรทัศน์ผิดปกติ","กริ่งประตูไม่ทำงาน","อินเตอร์คอมใช้งานไม่ได้","ระบบ Access Control ผิดปกติ","หน้ากากหรือสายสัญญาณไม่เรียบร้อย","อุปกรณ์สื่อสารติดตั้งไม่ครบ","อื่น ๆ"]},{"c":"MEP-07","n":"งานระบบป้องกันอัคคีภัย","i":["Smoke Detector ชำรุดหรือมีสิ่งปกคลุม","Heat Detector ชำรุดหรือติดตั้งไม่เรียบร้อย","อุปกรณ์แจ้งเหตุเพลิงไหม้ผิดปกติ","Sprinkler Head เสียหายหรือมีสีทาทับ","ฝาครอบ Sprinkler ไม่เรียบร้อย","อุปกรณ์หรือป้ายแสดงสถานะไม่ครบ","ระบบไม่ผ่านการทดสอบ","อื่น ๆ"]},{"c":"MEP-08","n":"งานเครื่องใช้ไฟฟ้า","i":["เครื่องทำน้ำอุ่นไม่ทำงาน","เตาไฟฟ้าไม่ทำงาน","เครื่องดูดควันไม่ทำงาน","ตู้เย็นไม่ทำความเย็น","เครื่องซักผ้าไม่ทำงาน","อุปกรณ์มีเสียงผิดปกติ","อุปกรณ์เป็นรอย แตก หรือบุบ","อุปกรณ์หรืออุปกรณ์ควบคุมไม่ครบ","รุ่นหรือขนาดไม่ตรงตามข้อกำหนด","อื่น ๆ"]}]},{"m":"งานเฟอร์นิเจอร์และอุปกรณ์ตกแต่ง (Furniture Works)","subs":[{"c":"FUR-01","n":"งานเฟอร์นิเจอร์บิลต์อิน","i":["ผิวลามิเนตหรือวีเนียร์เป็นรอย","ผิวบวม ลอก หรือแตก","สีไม่สม่ำเสมอ","บานตู้เอียงหรือช่องว่างไม่เท่ากัน","บานพับหลวมหรือติดขัด","รางลิ้นชักติดขัด","มือจับหลวมหรือชำรุด","ขอบปิดผิวหลุดล่อน","ชั้นวางหรือท็อปแอ่นหรือโก่ง","ตู้ติดตั้งไม่ได้ระดับ","รอยต่อกับผนังไม่เรียบร้อย","อุปกรณ์ภายในตู้ไม่ครบ","คราบสกปรกภายในตู้","อื่น ๆ"]},{"c":"FUR-02","n":"งานเฟอร์นิเจอร์ลอยตัว","i":["เตียง โต๊ะ เก้าอี้ หรือโซฟาเป็นรอย","โครงสร้างเฟอร์นิเจอร์โยก","ขาเฟอร์นิเจอร์ไม่เสมอกัน","ผ้าหุ้มหรือหนังเทียมฉีกขาด","เบาะผิดรูปหรือมีคราบ","ผิวไม้หรือโลหะเสียหาย","ลิ้นชักหรือช่องเก็บของติดขัด","รูปแบบหรือขนาดไม่ตรงตามที่อนุมัติ","จำนวนเฟอร์นิเจอร์ไม่ครบ","ตำแหน่งจัดวางไม่ตรงตามแบบ","อื่น ๆ"]},{"c":"FUR-03","n":"งานผ้าม่านและอุปกรณ์ตกแต่ง","i":["ผ้าม่านเปื้อนหรือฉีกขาด","สีผ้าม่านไม่ตรงตามตัวอย่าง","ความยาวผ้าม่านไม่เท่ากัน","รางม่านไม่ได้ระดับหรือหลวม","ผ้าม่านเลื่อนติดขัด","มู่ลี่หรือม่านม้วนใช้งานไม่ได้","กระจกตกแต่งเป็นรอยหรือแตก","กรอบรูปหรือของตกแต่งชำรุด","อุปกรณ์ตกแต่งติดตั้งไม่แน่น","อุปกรณ์ตกแต่งไม่ครบ","อื่น ๆ"]}]}];const OTHM='งานอื่น ๆ (Other Works)';DEF.push({"m":OTHM,"subs":[]});DEF.forEach(m=>m.subs.forEach(s=>{const add=['ทำความสะอาด'].concat(s.c=='FUR-01'?['ยิงซิลิโคน']:[]).filter(x=>!s.i.includes(x));const o=s.i.indexOf('อื่น ๆ');s.i.splice(o<0?s.i.length:o,0,...add)}));const SUBN={};DEF.forEach(m=>m.subs.forEach(s=>SUBN[s.c]=s.c+' '+s.n));
+/* ===== รายการข้อบกพร่องที่เพิ่มจากหัวข้อ "อื่น ๆ" ในใบตรวจจริง (ห้อง 217,218,222,225,226,227) ===== */
+const NEWI={
+"ARC-01":["ตัวจบพื้น/อะลูมิเนียมจบพื้นไม่เรียบร้อย","ยาแนวธรณีหิน / รอยต่อตัวจบพื้นกับหินธรณีไม่เรียบร้อย","พื้นไม้เป็นรอยเจาะ","เก็บสีขอบช่องเสียบคีย์การ์ด"],
+"ARC-02":["เก็บสีใต้ขอบทีวี / สีผนังกรุไม่เรียบร้อย","เก็บขอบผนังไม่เรียบร้อย"],
+"ARC-03":["สีเลอะหัวสปริงเกลอร์ (Sprinkler)","สีวงกบเลอะฝ้า","เก็บสีรางม่านไม่เรียบร้อย"],
+"ARC-04":["ยังไม่ติดตั้งบัว","ติดตั้งบัวพื้นไม่เรียบร้อย","เปลี่ยนสีบัว"],
+"ARC-05":["Door stop ไม่มีหรือไม่ครบ","สกรู/น็อตยึดไม่ครบหรือขันไม่แน่น","ยิงซิลิโคนวงกบ","ขอบวงกบไม่จบกระเบื้อง","เก็บงานปูนข้างวงกบ","เก็บสีวงกบประตูหน้าห้อง","ตีนประตู (Door bottom) ไม่เรียบร้อย","ตาแมว (Door viewer) ไม่เรียบร้อย","อุปกรณ์บาน Connecting door ไม่ครบ","Sub วงกบไม่เรียบร้อย"],
+"ARC-06":["ขอบวงกบไม่จบกระเบื้อง"],
+"ARC-08":["ตัดกระเบื้องไม่ตามแบบ","ติดตั้งราวจับ (Grab bar) กลับด้านหรือผิดแบบ","กระจกเงาเอียงหรือติดตั้งไม่เรียบร้อย","ตะขอแขวนผ้าเอียง","หัวครอบ Stop valve จม"],
+"MEP-01":["ติดตั้งไม่แน่นหรือไม่แข็งแรง","ติดตั้งไม่เรียบร้อย","ประกอบกลับด้าน","ฟังก์ชันใช้งานไม่ได้","ไฟสลับ (Two-way) ผิดวงจรหรือใส่สลับกัน","โคมไฟยังไม่ติดตั้ง","แก้ไขอุปกรณ์ปลั๊ก-สวิตช์ทั้งชุด","อุปกรณ์หรือฝาครอบไม่สนิท","วงจร RCU ผิด"],
+"MEP-02":["Floor drain ตัน","Floor drain ต้องทำความสะอาด"],
+"MEP-04":["กริลแอร์ติดตั้งเอียงหรือไม่สนิท"],
+"FUR-01":["ไม่มีไฟ LED","เก็บสีโลเวอร์ (Lower cabinet)","เก็บสีขอบ/กรอบทีวี","เก็บสีหัวเตียง/ขอบหัวเตียง","เก็บสีบัวฝ้า","ยิงแด๊ป (DAP)","เก็บงานรอยต่อผนัง/ตู้เสื้อผ้า","ไม่มีกระจกหรือยังไม่ติดตั้งกระจก","หัวเตียงยังไม่มี","ราวแขวนผ้าไม่แนบหรือฝาครอบหลุดเป็นรอย","เก็บสีใต้อ่างหรือหน้าห้องน้ำ"],
+"FUR-02":["กรอบทีวีเลยผนัง","ไม่มีไฟ LED"]};
+DEF.forEach(m=>m.subs.forEach(s=>{(NEWI[s.c]||[]).forEach(x=>{if(!s.i.includes(x)){const o=s.i.indexOf('อื่น ๆ');s.i.splice(o<0?s.i.length:o,0,x)}})}));
+
 function grab(){const g=i=>{const e=$('#'+i);return e&&!e.disabled?e.value:undefined};const d=Object.assign({},sel.d||{});for(const [k,i] of [['main','dm'],['sub','ds'],['defect','di'],['sub','dso'],['defect','dio'],['who','who'],['found','fd'],['closed','cd'],['note','nt'],['other','ot'],['whoOther','wo']]){const v=g(i);if(v!==undefined)d[k]=v}if(document.querySelector('[data-w]'))d.whos=[...document.querySelectorAll('[data-w]:checked')].map(e=>e.dataset.w);sel.d=d}
 const $=s=>document.querySelector(s),today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let sel=null,pins={},db=null,assets=null;
@@ -68,13 +90,13 @@ async function del(id){delete pins[id];persist();sel=null;render();if(db){try{aw
 function shrink(f){return new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(ok,'image/jpeg',.8)};i.src=URL.createObjectURL(f)})}
 function render(){const r=R(),L=mine(r);
  const rs=ALL.filter(x=>x.fl==r.fl),FL=[...new Set(ALL.map(x=>x.fl))].sort((a,b)=>b-a),TY=[...new Set(rs.map(x=>x.type))];
- $('#tabs').innerHTML=`<label>ชั้น<br><select id="sf">${FL.map(f=>`<option ${f==r.fl?'selected':''}>${f}</option>`).join('')}</select></label><label>ห้อง<br><select id="sr">${rs.map(x=>`<option ${x.no==r.no?'selected':''}>${x.no}</option>`).join('')}</select></label><label>Type<br><select id="st" disabled style="opacity:1"><option>${typeOf(r)}</option></select></label><label>วันที่ตรวจออกรายการ<br><input type="date" id="ad" value="${rm[r.no]||''}"></label><label>ชื่อผู้กรอก<br><input type="text" id="by" value="${esc(by)}" style="width:140px"></label>`;
+ if(!(window.__rr&&$('#tabs').contains(document.activeElement)))$('#tabs').innerHTML=`<label>ชั้น<br><select id="sf">${FL.map(f=>`<option ${f==r.fl?'selected':''}>${f}</option>`).join('')}</select></label><label>ห้อง<br><select id="sr">${rs.map(x=>`<option ${x.no==r.no?'selected':''}>${x.no}</option>`).join('')}</select></label><label>Type<br><select id="st" disabled style="opacity:1"><option>${typeOf(r)}</option></select></label><label>วันที่ตรวจออกรายการ<br><input type="date" id="ad" value="${rm[r.no]||''}"></label><label>ชื่อผู้กรอก<br><input type="text" id="by" value="${esc(by)}" style="width:140px"></label>`;
  let s=`<svg id="sv" viewBox="0 0 819 1158" style="cursor:crosshair"><image href="${IMG[planOf(r)]}" width="819" height="1158"/>`;
  L.forEach((p,i)=>{if(p.plan&&p.plan!=planOf(r))return;s+=`<g class="pin" data-p="${p.id}">${disc(p.x,p.y,24,pinCols(p),i+1,26)}</g>`});
  if(sel&&sel.isNew)s+=`<circle cx="${sel.x}" cy="${sel.y}" r="24" fill="none" stroke="#1f5fbf" stroke-width="5" stroke-dasharray="8 6"/>`;
  $('#plan').innerHTML=IMG[planOf(r)]?s+'</svg>':'<div class="mu" style="padding:24px">ยังไม่มีแปลนห้อง Type '+typeOf(r)+' (รอรับไฟล์)</div>';
  const p=$('#panel');
- if(!sel){p.innerHTML=`<h2>ห้อง ${r.no} (Type ${typeOf(r)})</h2><div class="mu">กดบนแปลนตรงจุดที่พบข้อบกพร่อง</div>`}
+ if(window.__rr&&sel){}else if(!sel){p.innerHTML=`<h2>ห้อง ${r.no} (Type ${typeOf(r)})</h2><div class="mu">กดบนแปลนตรงจุดที่พบข้อบกพร่อง</div>`}
  else{const d=sel.d||{},who=[...new Set(Object.values(pins).map(x=>x.who).filter(Boolean))];
   const M=DEF.find(x=>x.m==d.main),S=M&&M.subs.find(x=>x.c==d.sub),isO=d.main==OTHM;
   p.innerHTML=`<h2>${sel.isNew?'หมุดใหม่':'แก้ไขหมุด'} · ห้อง ${r.no}</h2>
@@ -137,7 +159,7 @@ function renderAll(){const A=pinsAll(),fl=+$('#rf').value;
 let cur=null,curDate='',lineMode=false;const PW=1240,PH=1754,CAP1=10,CAPN=20,LAST1=10,LASTN=20;
 const F=(s,b)=>`${b?'700 ':''}${s}px Sarabun,'Noto Sans Thai',Tahoma,sans-serif`;
 const newPg=()=>{const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.textBaseline='middle';return{c,x}};
-const T=(x,s,a,b,o)=>{o=o||{};x.font=F(o.s||22,o.b);x.fillStyle=o.col||'#111';x.textAlign=o.al||'left';x.fillText(s,a,b)};
+const T=(x,s,a,b,o)=>{o=o||{};x.font=F(o.s||22,o.b);x.fillStyle=o.col||'#111';x.textAlign='left';let px=a;if(o.al=='center'||o.al=='right'){const w=x.measureText(String(s)).width;px=o.al=='center'?a-w/2:a-w}x.fillText(s,px,b)};
 const BX=(x,a,b,w,h,f)=>{if(f){x.fillStyle=f;x.fillRect(a,b,w,h)}x.strokeStyle='#222';x.lineWidth=2;x.strokeRect(a,b,w,h)};
 const CK=(x,a,b,l)=>{BX(x,a,b-12,24,24);T(x,l,a+34,b,{s:22})};
 const LI=(x,a,b,c,d)=>{x.strokeStyle='#222';x.lineWidth=2;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()};
@@ -190,8 +212,89 @@ async function dlPdf(){if(!cur)return;const r=await saveFile(cur.name,cur.blob);
 async function linePdf(auto){if(!cur)return;const m=$('#pvm');if(isTouch()){const r=await shareFile(cur.name,cur.blob,'ใบตรวจรับห้องพัก โครงการ บูทิค แบงค็อก สุขุมวิท 5 ห้อง '+cur.no);if(r=='shared'||r=='cancel'||auto)return}anchorSave(cur.name,cur.blob);m.textContent='ดาวน์โหลดไฟล์แล้ว เปิด LINE แล้วแนบไฟล์ PDF นี้ส่งต่อ'+(inApp()?' (ถ้าไม่ขึ้นไฟล์ ให้เปิดลิงก์ใน Safari หรือ Chrome)':'')}
 const _r=render;render=function(){_r()};
 $('#lg').innerHTML=WHO.map(w=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px"><span style="width:14px;height:14px;border-radius:50%;background:${WC[w]};display:inline-block"></span>${w}</span>`).join('');loadLocal();render();
-(async()=>{/* local mode (no login) */render();
- if(db)db.collection('roommeta').onSnapshot(s=>{rm={};s.docs.forEach(d=>{rm[d.id]=d.data().date});render()},e=>{});
- if(db)db.collection('roomplan').onSnapshot(s=>{rp={};s.docs.forEach(d=>{rp[d.id]=d.data().plan});render()},e=>{});
- if(db)db.collection('pins').onSnapshot(s=>{pins={};s.docs.forEach(d=>{pins[d.id]=d.data()});render()},e=>{$('#msg').textContent='เชื่อมฐานข้อมูลไม่ได้: '+(e.code||'')})})();
+render();
+/* ===== ซิงค์ข้อมูลสดหลายเครื่อง (Firebase Realtime Database ผ่าน REST + SSE ไม่ต้องใช้ไลบรารีเพิ่ม) ===== */
+const SYNC={dbUrl:'',auth:''};/* ใส่ URL ฐานข้อมูลตรงนี้ได้ (หรือกดปุ่ม "ตั้งค่า" ในหน้าเว็บ) */
+const syncCfg=()=>{let o={};try{o=JSON.parse(localStorage.getItem('defect_sync')||'{}')}catch(e){}return{dbUrl:String(o.dbUrl||SYNC.dbUrl||'').trim().replace(/\/+$/,''),auth:String(o.auth||SYNC.auth||'').trim()}};
+function makeDb(cfg){
+ const NS='defect_room_app',COLS=['pins','roommeta','roomplan','presence'];
+ const enc=k=>/^\d+$/.test(k)?'k'+k:k,dec=k=>/^k\d+$/.test(k)?k.slice(1):k;
+ const U=(sub,ov)=>{const q=[];if(cfg.auth)q.push('auth='+encodeURIComponent(cfg.auth));if(ov)q.push('x-http-method-override='+ov);return cfg.dbUrl+'/'+NS+(sub?'/'+sub:'')+'.json'+(q.length?'?'+q.join('&'):'')};
+ const C={},L={},T={};COLS.forEach(c=>{C[c]={};L[c]=[]});
+ let Q={};try{Q=JSON.parse(localStorage.getItem('defect_q')||'{}')}catch(e){}
+ const st={conn:false,err:'',n:()=>Object.keys(Q).length,cb:()=>{}};
+ const saveQ=()=>{try{localStorage.setItem('defect_q',JSON.stringify(Q))}catch(e){}};
+ const decObj=o=>{const r={};if(o&&typeof o=='object')Object.keys(o).forEach(k=>{if(o[k]!==null)r[dec(k)]=o[k]});return r};
+ const overlay=()=>Object.keys(Q).forEach(k=>{const p=k.split('/'),c=p[0],id=dec(p[1]);if(!C[c])return;if(Q[k].op=='del')delete C[c][id];else C[c][id]=Q[k].data});
+ const fire=c=>{if(T[c])return;T[c]=setTimeout(()=>{T[c]=0;const m=C[c],s={docs:Object.keys(m).map(id=>({id,data:()=>m[id]}))};L[c].forEach(f=>{try{f.ok(s)}catch(e){console.error(e)}})},60)};
+ function setAt(c,segs,data){const id=dec(segs[0]);
+  if(segs.length==1){if(data===null||data===undefined)delete C[c][id];else C[c][id]=data;return}
+  let o=C[c][id];if(!o||typeof o!='object')o=C[c][id]={};
+  for(let i=1;i<segs.length-1;i++){if(!o[segs[i]]||typeof o[segs[i]]!='object')o[segs[i]]={};o=o[segs[i]]}
+  const k=segs[segs.length-1];if(data===null||data===undefined)delete o[k];else o[k]=data}
+ function onEv(type,e){let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m)return;
+  const segs=String(m.path||'/').split('/').filter(Boolean),ch=new Set();
+  const apply=(sg,data)=>{
+   if(!sg.length){const d=data&&typeof data=='object'?data:{};COLS.forEach(c=>{C[c]=decObj(d[c]);ch.add(c)});return}
+   const c=sg[0];if(!C[c])return;ch.add(c);
+   if(sg.length==1)C[c]=decObj(data);else setAt(c,sg.slice(1),data)};
+  if(type=='put')apply(segs,m.data);
+  else Object.keys(m.data||{}).forEach(k=>apply(segs.concat(k.split('/').filter(Boolean)),m.data[k]));
+  overlay();st.conn=true;st.err='';st.cb();ch.forEach(fire)}
+ let es=null;
+ function open(){if(es)return;es=new EventSource(U(''));const me=es;
+  me.onopen=()=>{st.conn=true;st.err='';st.cb()};
+  me.addEventListener('put',e=>onEv('put',e));me.addEventListener('patch',e=>onEv('patch',e));
+  const bad=()=>{st.conn=false;st.err='denied';st.cb();try{me.close()}catch(x){}if(es===me)es=null;L.pins.forEach(f=>f.err&&f.err({code:'permission-denied'}));setTimeout(open,8000)};
+  me.addEventListener('cancel',bad);me.addEventListener('auth_revoked',bad);
+  me.onerror=()=>{st.conn=false;if(me.readyState==2){st.err='closed';if(es===me)es=null;setTimeout(open,5000)}st.cb()}}
+ let fl=false;
+ async function flush(){if(fl)return;fl=true;
+  try{for(const k of Object.keys(Q)){const it=Q[k];if(!it)continue;let r;
+    try{r=await fetch(U(k,it.op=='del'?'DELETE':'PUT'),{method:'POST',body:it.op=='del'?'':JSON.stringify(it.data)})}catch(e){break}
+    if(r.status==401||r.status==403){st.err='denied';break}
+    if(!r.ok)break;
+    if(Q[k]===it){delete Q[k];saveQ()}}}
+  finally{fl=false;st.cb();if(Object.keys(Q).length)setTimeout(flush,4000)}}
+ const doc=p=>{const a=p.split('/'),c=a[0],id=a[1],k=c+'/'+enc(id);return{
+  set:d=>{const v=JSON.parse(JSON.stringify(d));C[c][id]=v;Q[k]={op:'set',data:v};saveQ();fire(c);flush();return Promise.resolve()},
+  delete:()=>{delete C[c][id];Q[k]={op:'del'};saveQ();fire(c);flush();return Promise.resolve()}}};
+ const collection=c=>({onSnapshot:(ok,err)=>{L[c].push({ok,err});open();if(Object.keys(C[c]).length)fire(c)}});
+ const beat=(id,d)=>{fetch(U('presence/'+id,'PUT'),{method:'POST',body:JSON.stringify(d)}).catch(()=>{})};
+ const bye=id=>{try{navigator.sendBeacon(U('presence/'+id,'DELETE'),'')}catch(e){}};
+ addEventListener('online',()=>{flush();if(!es)open()});
+ setTimeout(flush,500);
+ return{doc,collection,beat,bye,st,flush}}
+(function(){
+ const cfg=syncCfg(),$s=$('#sync');let dev='';
+ try{dev=localStorage.getItem('defect_dev')||'';if(!dev){dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);localStorage.setItem('defect_dev',dev)}}catch(e){dev='d'+Math.random().toString(36).slice(2,8)}
+ let seen={},last={},names={},ids=[];
+ function updSync(){
+  if(!cfg.dbUrl){$s.innerHTML='⚪ โหมดเครื่องเดียว (ข้อมูลอยู่ในเครื่องนี้) · <button class="s" id="syncbtn">ตั้งค่าซิงค์หลายเครื่อง</button>';return}
+  const s=db?db.st:{conn:false,err:'',n:()=>0},n=s.n(),now=Date.now(),on=ids.filter(i=>now-(seen[i]||0)<50000);
+  const t=s.conn?'🟢 ซิงค์สดอยู่':s.err?'🔴 เชื่อมต่อฐานข้อมูลไม่ได้ ('+(s.err=='denied'?'ไม่มีสิทธิ์ ตรวจสอบ Rules':'ตรวจสอบ URL/อินเทอร์เน็ต')+')':'🟡 กำลังเชื่อมต่อ…';
+  $s.innerHTML=t+(on.length?' · ออนไลน์ '+on.length+' เครื่อง ('+on.map(i=>esc(names[i]||'ไม่ระบุชื่อ')).join(', ')+')':'')+(n?' · รอส่ง '+n+' รายการ':'')+' · <button class="s" id="syncbtn">ตั้งค่า</button>'}
+ $s.addEventListener('click',e=>{if(e.target.id=='syncbtn')$('#syncset').hidden=!$('#syncset').hidden});
+ $('#syncset').addEventListener('click',e=>{const i=e.target.id;
+  if(i=='sy_save'){const u=$('#sy_url').value.trim().replace(/\/+$/,'');if(!/^https:\/\/.+/.test(u)){$('#sy_msg').textContent='URL ต้องขึ้นต้นด้วย https://';return}try{localStorage.setItem('defect_sync',JSON.stringify({dbUrl:u}))}catch(x){}location.reload()}
+  else if(i=='sy_off'){try{localStorage.removeItem('defect_sync')}catch(x){}location.reload()}});
+ $('#sy_url').value=cfg.dbUrl;
+ updSync();
+ if(!cfg.dbUrl)return;
+ db=makeDb(cfg);db.st.cb=updSync;
+ const rrq=(()=>{let t=0;return()=>{if(t)return;t=setTimeout(()=>{t=0;window.__rr=1;try{render()}finally{window.__rr=0}},80)}})();
+ let f1=true,f2=true;const M1='defect_mig_p_'+cfg.dbUrl,M2='defect_mig_m_'+cfg.dbUrl,gf=k=>{try{return localStorage.getItem(k)}catch(x){return''}},sf=k=>{try{localStorage.setItem(k,'1')}catch(x){}};
+ db.collection('pins').onSnapshot(s=>{const rem={};s.docs.forEach(d=>{rem[d.id]=d.data()});
+  if(f1){f1=false;if(!gf(M1)){Object.values(pins).forEach(p=>{if(p&&p.id&&!rem[p.id]){rem[p.id]=p;db.doc('pins/'+p.id).set(p)}});sf(M1)}}
+  pins=rem;persist();rrq()},e=>{$('#msg').textContent='เชื่อมฐานข้อมูลไม่ได้: '+(e.code||'')});
+ db.collection('roommeta').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=(d.data()||{}).date});
+  if(f2){f2=false;if(!gf(M2)){Object.keys(rm).forEach(k=>{if(rm[k]&&!o[k]){o[k]=rm[k];db.doc('roommeta/'+k).set({date:rm[k]})}});sf(M2)}}
+  rm=o;persist();rrq()},()=>{});
+ db.collection('roomplan').onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=(d.data()||{}).plan});rp=o;persist();rrq()},()=>{});
+ db.collection('presence').onSnapshot(s=>{const now=Date.now();ids=[];s.docs.forEach(d=>{const v=d.data()||{};ids.push(d.id);names[d.id]=v.name||'';if(last[d.id]!==v.ts){last[d.id]=v.ts;seen[d.id]=now}});updSync()},()=>{});
+ const beat=()=>db.beat(dev,{name:by||'',ts:Date.now()});beat();setInterval(beat,15000);setInterval(updSync,5000);
+ addEventListener('pagehide',()=>db.bye(dev));
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){beat();db.flush()}});
+})();
+
 </script></body></html>
