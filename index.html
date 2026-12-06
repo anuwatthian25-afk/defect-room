@@ -39,7 +39,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-top:1px so
 <input type="text" id="sy_url" placeholder="https://ชื่อโปรเจกต์-default-rtdb.asia-southeast1.firebasedatabase.app">
 <div class="row"><button class="b" id="sy_save">บันทึกและเชื่อมต่อ</button><button class="s" id="sy_off">ยกเลิกการซิงค์</button><span class="mu" id="sy_msg"></span></div></div></header>
 <div class="tabs" id="tabs"></div>
-<main><div class="card"><div id="plan"></div><div class="mu">กดบนแปลนเพื่อปักหมุดใหม่ · กดหมุดเพื่อแก้ไข</div><div class="mu" id="lg" style="margin-top:4px"></div></div>
+<main><div class="card"><div id="plan"></div><div class="row" style="align-items:center;margin-top:6px"><span class="mu">ขนาดหมุดบนแปลน:</span><button class="s" data-ps="0.35">35%</button><button class="s" data-ps="0.5">50%</button><button class="s" data-ps="0.75">75%</button><button class="s" data-ps="1">100%</button></div><div class="mu">กดบนแปลนเพื่อปักหมุดใหม่ · กดหมุดเพื่อแก้ไข</div><div class="mu" id="lg" style="margin-top:4px"></div></div>
 <div class="card" id="panel"></div></main>
 <div style="padding:0 16px 24px"><div class="card"><div class="sum" id="sum"></div><div id="lst" style="margin-top:8px;overflow-x:auto"></div>
 <div class="row"><button class="b" id="csv">ส่งออก Excel</button><button class="b" data-pdf="cur">ส่งออก PDF</button><span class="mu" id="msg"></span></div></div></div>
@@ -72,7 +72,8 @@ const R=()=>ALL[ci],mine=r=>Object.values(pins).filter(p=>p.room==r.no).sort((a,
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const WC={'AR':'#1565c0','MEP':'#ef6c00','ID':'#7b1fa2','FUR':'#2e7d32','อื่น ๆ':'#616161'};
 const pinCols=p=>{const w=whosOf(p).filter(k=>WC[k]).map(k=>WC[k]);return w.length?w:['#c62828']};
-function disc(cx,cy,r,cols,lab,fs){let s='';const n=cols.length;if(n==1)s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${cols[0]}"/>`;else cols.forEach((c,i)=>{const a0=-Math.PI/2+2*Math.PI*i/n,a1=-Math.PI/2+2*Math.PI*(i+1)/n;s+=`<path d="M${cx} ${cy}L${cx+r*Math.cos(a0)} ${cy+r*Math.sin(a0)}A${r} ${r} 0 0 1 ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)}Z" fill="${c}"/>`});return s+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fff" stroke-width="3"/><text x="${cx}" y="${cy+fs*.35}" fill="#fff" font-size="${fs}" font-weight="700" text-anchor="middle" style="pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:4px">${lab}</text>`}
+let PS=0.5;try{const v=parseFloat(localStorage.getItem('defect_ps'));if(v>=0.3&&v<=1.2)PS=v}catch(e){}
+function disc(cx,cy,r,cols,lab,fs){let s='';const n=cols.length;if(n==1)s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${cols[0]}"/>`;else cols.forEach((c,i)=>{const a0=-Math.PI/2+2*Math.PI*i/n,a1=-Math.PI/2+2*Math.PI*(i+1)/n;s+=`<path d="M${cx} ${cy}L${cx+r*Math.cos(a0)} ${cy+r*Math.sin(a0)}A${r} ${r} 0 0 1 ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)}Z" fill="${c}"/>`});return s+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fff" stroke-width="${Math.max(1.2,r/8)}"/><text x="${cx}" y="${cy+fs*.35}" fill="#fff" font-size="${fs}" font-weight="700" text-anchor="middle" style="pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:${Math.max(1.5,fs/6.5)}px">${lab}</text>`}
 const LK='defect_pins_v1',MK='defect_meta_v1';
 function loadLocal(){try{pins=JSON.parse(localStorage.getItem(LK)||'{}');const m=JSON.parse(localStorage.getItem(MK)||'{}');rp=m.rp||{};rm=m.rm||{};by=localStorage.getItem('defect_by')||''}catch(e){}}
 function persist(){try{localStorage.setItem(LK,JSON.stringify(pins));localStorage.setItem(MK,JSON.stringify({rp,rm}))}catch(e){$('#msg').textContent='พื้นที่เก็บข้อมูลในเครื่องเต็ม กรุณาส่งออกไฟล์ข้อมูลไว้'}}
@@ -92,8 +93,8 @@ function render(){const r=R(),L=mine(r);
  const rs=ALL.filter(x=>x.fl==r.fl),FL=[...new Set(ALL.map(x=>x.fl))].sort((a,b)=>b-a),TY=[...new Set(rs.map(x=>x.type))];
  if(!(window.__rr&&$('#tabs').contains(document.activeElement)))$('#tabs').innerHTML=`<label>ชั้น<br><select id="sf">${FL.map(f=>`<option ${f==r.fl?'selected':''}>${f}</option>`).join('')}</select></label><label>ห้อง<br><select id="sr">${rs.map(x=>`<option ${x.no==r.no?'selected':''}>${x.no}</option>`).join('')}</select></label><label>Type<br><select id="st" disabled style="opacity:1"><option>${typeOf(r)}</option></select></label><label>วันที่ตรวจออกรายการ<br><input type="date" id="ad" value="${rm[r.no]||''}"></label><label>ชื่อผู้กรอก<br><input type="text" id="by" value="${esc(by)}" style="width:140px"></label>`;
  let s=`<svg id="sv" viewBox="0 0 819 1158" style="cursor:crosshair"><image href="${IMG[planOf(r)]}" width="819" height="1158"/>`;
- L.forEach((p,i)=>{if(p.plan&&p.plan!=planOf(r))return;s+=`<g class="pin" data-p="${p.id}">${disc(p.x,p.y,24,pinCols(p),i+1,26)}</g>`});
- if(sel&&sel.isNew)s+=`<circle cx="${sel.x}" cy="${sel.y}" r="24" fill="none" stroke="#1f5fbf" stroke-width="5" stroke-dasharray="8 6"/>`;
+ let topG='';const R0=24*PS,HR=Math.max(13,R0+2);L.forEach((p,i)=>{if(p.plan&&p.plan!=planOf(r))return;const g=`<g class="pin" data-p="${p.id}">${disc(p.x,p.y,R0,pinCols(p),i+1,26*PS*1.15)}<circle cx="${p.x}" cy="${p.y}" r="${HR}" fill="transparent"/></g>`;if(sel&&sel.id==p.id)topG=g;else s+=g});s+=topG;
+ if(sel)s+=`<circle cx="${sel.x}" cy="${sel.y}" r="${Math.max(14,24*PS+5)}" fill="none" stroke="#1f5fbf" stroke-width="${Math.max(2.5,5*PS+1)}" stroke-dasharray="6 4" style="pointer-events:none"/>`;
  $('#plan').innerHTML=IMG[planOf(r)]?s+'</svg>':'<div class="mu" style="padding:24px">ยังไม่มีแปลนห้อง Type '+typeOf(r)+' (รอรับไฟล์)</div>';
  const p=$('#panel');
  if(window.__rr&&sel){}else if(!sel){p.innerHTML=`<h2>ห้อง ${r.no} (Type ${typeOf(r)})</h2><div class="mu">กดบนแปลนตรงจุดที่พบข้อบกพร่อง</div>`}
@@ -153,7 +154,7 @@ function renderAll(){const A=pinsAll(),fl=+$('#rf').value;
  $('#fk').innerHTML=`<span>ชั้น ${fl}</span>`+kp(FA);
  $('#ch2').innerHTML=`<div>${bars(DEF.map(m=>it_(FA,p=>p.main==m.m,mainS(m.m))),'ตามหมวดงานหลัก')}</div><div>${bars(WHO.map(w=>it_(FA,p=>whosOf(p).includes(w),w)),'ตามผู้รับผิดชอบ')}</div>`+LEG;
  $('#rooms').innerHTML=rooms.length?rooms.map(no=>{const r=rmo(no),L=A.filter(p=>p.room==no).sort((a,b)=>a.ts-b.ts),pl=planOf(r),c=L.filter(p=>p.closed).length;
-  const pins=L.map((p,i)=>(p.plan&&p.plan!=pl)?'':`${disc(p.x,p.y,26,pinCols(p),i+1,30)}`).join('');
+  const pins=L.map((p,i)=>(p.plan&&p.plan!=pl)?'':`${disc(p.x,p.y,26*Math.max(PS,.6),pinCols(p),i+1,30*Math.max(PS,.6)*1.1)}`).join('');
   return `<div class="card rc" style="margin-top:10px"><div><svg viewBox="0 0 819 1158" style="background:#fff"><image href="${IMG[pl]}" width="819" height="1158"/>${pins}</svg></div><div style="overflow-x:auto"><h3>ห้อง ${esc(no)} · Type ${esc(typeOf(r))} · พบ ${L.length} จุด · ปิดแล้ว ${c} &nbsp;<button class="s" data-pdf="${esc(no)}">รายงาน PDF</button></h3><table><tr><th>#</th><th>หมวดรอง / รายการ</th><th>ผู้รับผิดชอบ</th><th>วันที่พบ</th><th>วันที่ปิด</th><th>สถานะ</th><th>รูป</th></tr>${L.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(SUBN[p.sub]||p.sub||'')}<br>${esc(p.defect)}${p.other?': '+esc(p.other):''}</td><td>${esc(whoT(p))}</td><td>${p.found||''}</td><td>${p.closed||'-'}</td><td class="st" style="color:${p.closed?'var(--ok)':'var(--bad)'}">${p.closed?'ปิดแล้ว':'ยังไม่ปิด'}</td><td>${p.photo?`<img src="${p.photo}" style="height:44px;border-radius:4px">`:''}</td></tr>`).join('')}</table></div></div>`}).join(''):'<div class="card mu">ชั้นนี้ยังไม่มีข้อบกพร่อง</div>'}
 /* ---- PDF report (canvas -> JPEG -> PDF) ---- */
 let cur=null,curDate='',lineMode=false;const PW=1240,PH=1754,CAP1=10,CAPN=20,LAST1=10,LASTN=20;
@@ -187,7 +188,7 @@ async function buildReport(no){const msg=$('#msg');msg.textContent='กำลั
  const NP=Math.ceil(ph.length/6),N=ch.length+NP,pages=[];
  ch.forEach((rows,k)=>{const{c:cv,x}=newPg();head(x,k+1,N,k==0,r,pl);let y0=170;
   if(k==0){BX(x,40,290,1160,600);const s=0.5;x.drawImage(plim,60,300,819*s,1158*s);
-   L.forEach((p,i)=>{if(p.plan&&p.plan!=pl)return;const px=60+p.x*s,py=300+p.y*s;cdisc(x,px,py,15,pinCols(p));T(x,String(i+1),px,py+1,{s:18,b:1,col:'#fff',al:'center'})});
+   L.forEach((p,i)=>{if(p.plan&&p.plan!=pl)return;const px=60+p.x*s,py=300+p.y*s;cdisc(x,px,py,15*Math.max(PS,.7),pinCols(p));T(x,String(i+1),px,py+1,{s:Math.round(18*Math.max(PS,.7)*1.05),b:1,col:'#fff',al:'center'})});
    T(x,'สรุปรายการข้อบกพร่อง ห้อง '+r.no,500,325,{s:26,b:1});T(x,`พบทั้งหมด ${L.length} จุด`,500,366,{s:23});
    let y=415;T(x,'ตามหมวดงานหลัก',500,y,{s:22,b:1});y+=34;DEF.forEach(m=>{const n=L.filter(p=>p.main==m.m).length;if(n){T(x,`• ${shortM(m.m)}  ${n} จุด`,520,y,{s:21});y+=32}});
    y+=14;T(x,'ตามผู้รับผิดชอบ',500,y,{s:22,b:1});y+=34;WHO.forEach(w=>{const n=L.filter(p=>whosOf(p).includes(w)).length;if(n){T(x,`• ${w}  ${n} จุด`,520,y,{s:21});y+=32}});
@@ -212,6 +213,9 @@ async function dlPdf(){if(!cur)return;const r=await saveFile(cur.name,cur.blob);
 async function linePdf(auto){if(!cur)return;const m=$('#pvm');if(isTouch()){const r=await shareFile(cur.name,cur.blob,'ใบตรวจรับห้องพัก โครงการ บูทิค แบงค็อก สุขุมวิท 5 ห้อง '+cur.no);if(r=='shared'||r=='cancel'||auto)return}anchorSave(cur.name,cur.blob);m.textContent='ดาวน์โหลดไฟล์แล้ว เปิด LINE แล้วแนบไฟล์ PDF นี้ส่งต่อ'+(inApp()?' (ถ้าไม่ขึ้นไฟล์ ให้เปิดลิงก์ใน Safari หรือ Chrome)':'')}
 const _r=render;render=function(){_r()};
 $('#lg').innerHTML=WHO.map(w=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px"><span style="width:14px;height:14px;border-radius:50%;background:${WC[w]};display:inline-block"></span>${w}</span>`).join('');loadLocal();render();
+function markPs(){document.querySelectorAll('[data-ps]').forEach(b=>{const on=Math.abs(parseFloat(b.dataset.ps)-PS)<.01;b.style.outline=on?'3px solid #1f5fbf':'';b.style.fontWeight=on?'700':''})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ps]');if(!b)return;PS=parseFloat(b.dataset.ps);try{localStorage.setItem('defect_ps',String(PS))}catch(x){}markPs();render()});
+markPs();
 render();
 /* ===== ซิงค์ข้อมูลสดหลายเครื่อง (Firebase Realtime Database ผ่าน REST + SSE ไม่ต้องใช้ไลบรารีเพิ่ม) ===== */
 const SYNC={dbUrl:'',auth:''};/* ใส่ URL ฐานข้อมูลตรงนี้ได้ (หรือกดปุ่ม "ตั้งค่า" ในหน้าเว็บ) */
