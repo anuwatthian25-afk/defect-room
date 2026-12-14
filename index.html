@@ -64,6 +64,32 @@ const NEWI={
 "FUR-01":["ไม่มีไฟ LED","เก็บสีโลเวอร์ (Lower cabinet)","เก็บสีขอบ/กรอบทีวี","เก็บสีหัวเตียง/ขอบหัวเตียง","เก็บสีบัวฝ้า","ยิงแด๊ป (DAP)","เก็บงานรอยต่อผนัง/ตู้เสื้อผ้า","ไม่มีกระจกหรือยังไม่ติดตั้งกระจก","หัวเตียงยังไม่มี","ราวแขวนผ้าไม่แนบหรือฝาครอบหลุดเป็นรอย","เก็บสีใต้อ่างหรือหน้าห้องน้ำ"],
 "FUR-02":["กรอบทีวีเลยผนัง","ไม่มีไฟ LED"]};
 DEF.forEach(m=>m.subs.forEach(s=>{(NEWI[s.c]||[]).forEach(x=>{if(!s.i.includes(x)){const o=s.i.indexOf('อื่น ๆ');s.i.splice(o<0?s.i.length:o,0,x)}})}));
+/* ===== รายการเพิ่มจากหัวข้อ "อื่น ๆ" ในใบตรวจชุดที่ 2 (ห้อง 219-221, 224, 314-321 และไฟล์ 22.pdf) ===== */
+const NEWI2={
+"ARC-01":["พื้นไม้จบไม่ตรงหรือไม่จบกับตัวจบ","แก้ไขกระเบื้องตรงฟลอร์เดรน"],
+"ARC-02":["ผนังเหนือวงกบไม่เรียบร้อย / เก็บสีเหนือวงกบ","แนวผนังเอียง","ผนังหรือกระเบื้องเลอะสี","ขอบกริลเลอะ"],
+"ARC-03":["สีเลอะดวงโคม","ฝ้าเป็นรอย (รอยกรีด/รอยเจาะ)"],
+"ARC-05":["มือจับประตูเอียงหรือติดตั้งไม่เรียบร้อย","เก็บสีมือจับประตู","บานประตูหรือวงกบเลอะสี","บานประตูมีรอยกาว","วงกบลอย","อุปกรณ์บานสไลด์ชำรุด","ติดตั้งบังราง","เก็บสีบังราง"],
+"ARC-08":["ชักโครกเอียง","ก๊อกน้ำหรือก๊อก Rain shower เอียง","ก๊อกน้ำหรือที่เปิด–ปิดน้ำไม่แนบกระเบื้อง","ตัวหยุดฉากกั้นอาบน้ำ (Stop) หลวมหรือผิดตำแหน่ง","ยาแนวขอบอ่างล้างหน้า","น้ำซึมท่อน้ำทิ้ง","ติดตั้งท่อน้ำทิ้ง","ตรวจเช็คน้ำรั่วซึมที่ Stop valve"],
+"MEP-01":["ไฟ/โคมไฟใต้อ่างล้างมือยังไม่ได้ติดตั้ง","โคมไฟหรืออุปกรณ์ติดตั้งจม","ยังไม่ได้ติดตั้งเต้ารับ","เต้ารับจมฝาครอบ","ใส่โคมไฟผิด","หันแสงโคมไฟเข้าหากำแพง","อุปกรณ์เสียหาย"],
+"MEP-02":["Mix valve ไม่แนบ","ก๊อกน้ำติดไม่สนิทกับผนัง"],
+"MEP-04":["แก้ไขตำแหน่งหรือระดับกริล"],
+"MEP-05":["น็อตผิดสี (เปลี่ยนสีน็อต)"],
+"MEP-07":["หัวสปริงเกอร์จม","หัวสปริงเกอร์ล้นหรือโผล่","ฝาฉิ่งยังไม่ได้ติดตั้ง","Smoke ติดตั้งไม่แข็งแรงหรือไม่เรียบร้อย"],
+"FUR-01":["เสาสแตนเลสเอียงหรือไม่ตรงตำแหน่ง","เก็บสีสแตนเลส","ราวสแตนเลสยังไม่ได้ยึด","เพิ่มผนัง Low wall","แก้ไข Low wall ไม่เสมอ","เก็บสี Low wall","เก็บลามิเนตตัวจบ (ขอบประตู/Low wall)","ไม่มีเบาะหัวเตียง","ไม่มีโซฟา","ชั้นใต้อ่างยังไม่ได้ติดตั้ง","เจาะช่องปลั๊กไม่ครบ","เก็บสีรอยตะปูหรือรอยสกรู","เก็บสีพื้น","เปลี่ยนคิ้วให้เป็นเส้นยาว","เก็บสีรอยต่อ (ผนัง/ตู้เสื้อผ้า/บัวฝ้า)","เก็บสีตู้เสื้อผ้า","เก็บขอบตู้ไม่เรียบร้อยหรือไม่เสมอผนัง","แก้ไขรอยต่อบัวฝ้าไม่ตรง","เก็บสีกรอบกระจกหรือใต้กระจกเงา","เก็บสีตัวจบประตูห้องน้ำ"],
+"FUR-02":["เก็บสีหัวเตียง","ราวแขวนผ้าฝาครอบหลุดหรือเป็นรอย","เก็บสีสแตนเลส"]};
+DEF.forEach(m=>m.subs.forEach(s=>{(NEWI2[s.c]||[]).forEach(x=>{if(!s.i.includes(x)){const o=s.i.indexOf('อื่น ๆ');s.i.splice(o<0?s.i.length:o,0,x)}})}));
+/* ===== รายการเพิ่มตามที่ยืนยันแล้ว (ไม่ซ้ำกับรายการเดิม แยกเป็นคนละรายการ) ===== */
+const NEWI3={
+"ARC-03":["กันขอบฝ้า","เก็บขอบฝ้า"],
+"ARC-05":["ติดตั้งบาน Connecting door","ยางกันกระแทกรอบวงกบ"],
+"ARC-08":["สลับตำแหน่งมือจับ","ตัวจบบานชาร์ปห้องน้ำ","ฉากกั้นอาบน้ำเปิดไม่ได้ ติดอ่าง"],
+"MEP-01":["ทำความสะอาดสีติดโคมไฟ","หน้ากากหรือฝาครอบสีถลอก"],
+"MEP-04":["ทำความสะอาดสีติดกริล"],
+"MEP-07":["ทำความสะอาดสีติดฝาฉิ่ง"],
+"FUR-01":["เจาะปลั๊กปากไม่ครบ","ร่องกันกระแทกสเตนเลส","เก็บสีผนัง เป็นช่องอุดให้เต็ม"],
+"FUR-02":["ระยะในแนวตั้งไม่ตรงกัน"]};
+DEF.forEach(m=>m.subs.forEach(s=>{(NEWI3[s.c]||[]).forEach(x=>{if(!s.i.includes(x)){const o=s.i.indexOf('อื่น ๆ');s.i.splice(o<0?s.i.length:o,0,x)}})}));
 
 function grab(){const g=i=>{const e=$('#'+i);return e&&!e.disabled?e.value:undefined};const d=Object.assign({},sel.d||{});for(const [k,i] of [['main','dm'],['sub','ds'],['defect','di'],['sub','dso'],['defect','dio'],['who','who'],['found','fd'],['closed','cd'],['note','nt'],['other','ot'],['whoOther','wo']]){const v=g(i);if(v!==undefined)d[k]=v}if(document.querySelector('[data-w]'))d.whos=[...document.querySelectorAll('[data-w]:checked')].map(e=>e.dataset.w);sel.d=d}
 const $=s=>document.querySelector(s),today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -187,12 +213,43 @@ async function buildReport(no){const msg=$('#msg');msg.textContent='กำลั
  const lim=k=>k==0?LAST1:LASTN;if(ch[ch.length-1].length>lim(ch.length-1))ch.push([]);
  const NP=Math.ceil(ph.length/6),N=ch.length+NP,pages=[];
  ch.forEach((rows,k)=>{const{c:cv,x}=newPg();head(x,k+1,N,k==0,r,pl);let y0=170;
-  if(k==0){BX(x,40,290,1160,600);const s=0.5;x.drawImage(plim,60,300,819*s,1158*s);
-   L.forEach((p,i)=>{if(p.plan&&p.plan!=pl)return;const px=60+p.x*s,py=300+p.y*s;cdisc(x,px,py,15*Math.max(PS,.7),pinCols(p));T(x,String(i+1),px,py+1,{s:Math.round(18*Math.max(PS,.7)*1.05),b:1,col:'#fff',al:'center'})});
-   T(x,'สรุปรายการข้อบกพร่อง ห้อง '+r.no,500,325,{s:26,b:1});T(x,`พบทั้งหมด ${L.length} จุด`,500,366,{s:23});
-   let y=415;T(x,'ตามหมวดงานหลัก',500,y,{s:22,b:1});y+=34;DEF.forEach(m=>{const n=L.filter(p=>p.main==m.m).length;if(n){T(x,`• ${shortM(m.m)}  ${n} จุด`,520,y,{s:21});y+=32}});
-   y+=14;T(x,'ตามผู้รับผิดชอบ',500,y,{s:22,b:1});y+=34;WHO.forEach(w=>{const n=L.filter(p=>whosOf(p).includes(w)).length;if(n){T(x,`• ${w}  ${n} จุด`,520,y,{s:21});y+=32}});
-   WHO.forEach((w,i)=>{x.fillStyle=WC[w];x.beginPath();x.arc(512+i*135,848,9,0,7);x.fill();T(x,w,528+i*135,848,{s:18})});T(x,'สีหมุด = ผู้รับผิดชอบ (เลขตรงกับลำดับในตาราง)',500,878,{s:18});y0=910}
+  if(k==0){BX(x,40,290,1160,606);const s=0.7,ox=55,oy=300,IW=819,IH=1158;
+   x.save();x.translate(ox+IH*s,oy);x.rotate(Math.PI/2);x.drawImage(plim,0,0,IW*s,IH*s);x.restore();
+   x.strokeStyle='#999';x.lineWidth=1;x.strokeRect(ox,oy,IH*s,IW*s);
+   {const pr=Math.max(5,17*PS),fs=Math.max(8,Math.round(19*PS)),dia=pr*2,pts=[];
+    L.forEach((p,i)=>{if(p.plan&&p.plan!=pl)return;pts.push({i,p,x:ox+(IH-p.y)*s,y:oy+p.x*s,cols:pinCols(p)})});
+    const par=pts.map((_,k)=>k),fd=k=>par[k]==k?k:(par[k]=fd(par[k]));
+    for(let u=0;u<pts.length;u++)for(let v=u+1;v<pts.length;v++)if(Math.hypot(pts[u].x-pts[v].x,pts[u].y-pts[v].y)<dia)par[fd(u)]=fd(v);
+    const grp={};pts.forEach((q,k)=>{(grp[fd(k)]=grp[fd(k)]||[]).push(q)});
+    const singles=[],clusters=[];Object.values(grp).forEach(g=>g.length>1?clusters.push(g):singles.push(g[0]));
+    const BX0=50,BX1=890,BY0=298,BY1=888,placed=singles.map(q=>({x:q.x,y:q.y}));
+    const plans=[];
+    clusters.sort((g,h)=>h.length-g.length).forEach(g=>{
+     const cx=g.reduce((t,q)=>t+q.x,0)/g.length,cy=g.reduce((t,q)=>t+q.y,0)/g.length,n=g.length,gap=dia*1.12;
+     let best=null;
+     for(let ai=0;ai<16;ai++){const ang=[0,180,90,270,45,135,225,315,22.5,157.5,202.5,337.5,67.5,112.5,247.5,292.5][ai]*Math.PI/180,dx=Math.cos(ang),dy=Math.sin(ang),nx=-dy,ny=dx;
+      const D=Math.max(dia*2.2,(n*gap)/2+dia*1.2);
+      const order=g.slice().sort((q1,q2)=>(q1.x*nx+q1.y*ny)-(q2.x*nx+q2.y*ny));
+      const pos=order.map((q,k)=>({q,x:cx+dx*D+nx*(k-(n-1)/2)*gap,y:cy+dy*D+ny*(k-(n-1)/2)*gap}));
+      let pen=ai*0.01;
+      pos.forEach(c=>{if(c.x<BX0+pr||c.x>BX1-pr||c.y<BY0+pr||c.y>BY1-pr)pen+=100;placed.forEach(o=>{if(Math.hypot(o.x-c.x,o.y-c.y)<dia*1.05)pen+=10});});
+      if(!best||pen<best.pen)best={pen,pos};}
+     best.pos.forEach(c=>placed.push({x:c.x,y:c.y}));
+     plans.push(best.pos);});
+    singles.forEach(q=>{cdisc(x,q.x,q.y,pr,q.cols);T(x,String(q.i+1),q.x,q.y+1,{s:fs,b:1,col:'#fff',al:'center'})});
+    plans.forEach(pos=>pos.forEach(c=>{x.strokeStyle='#fff';x.lineWidth=3.2;x.beginPath();x.moveTo(c.q.x,c.q.y);x.lineTo(c.x,c.y);x.stroke();x.strokeStyle=c.q.cols[0];x.lineWidth=1.4;x.beginPath();x.moveTo(c.q.x,c.q.y);x.lineTo(c.x,c.y);x.stroke()}));
+    plans.forEach(pos=>pos.forEach(c=>{const dr=Math.max(2.5,pr*0.28);x.fillStyle=c.q.cols[0];x.beginPath();x.arc(c.q.x,c.q.y,dr,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=1.2;x.stroke()}));
+    plans.forEach(pos=>pos.forEach(c=>{cdisc(x,c.x,c.y,pr,c.q.cols);T(x,String(c.q.i+1),c.x,c.y+1,{s:fs,b:1,col:'#fff',al:'center'})}));}
+   const cx0=900,cw=285;let y=324;
+   const wrapAt=(str,w,sz)=>{x.font=F(sz);const out=[];let ln='';String(str).split(/\s+/).filter(Boolean).forEach(wd=>{const t=ln?ln+' '+wd:wd;if(x.measureText(t).width<=w){ln=t;return}if(ln)out.push(ln);ln='';if(x.measureText(wd).width<=w){ln=wd;return}for(const c of wd){if(x.measureText(ln+c).width>w){out.push(ln);ln=c}else ln+=c}});if(ln)out.push(ln);return out};
+   T(x,'สรุปรายการข้อบกพร่อง',cx0,y,{s:23,b:1});y+=34;T(x,`ห้อง ${r.no} · พบทั้งหมด ${L.length} จุด`,cx0,y,{s:21});y+=46;
+   T(x,'ตามหมวดงานหลัก',cx0,y,{s:21,b:1});y+=30;
+   DEF.forEach(m=>{const n=L.filter(p=>p.main==m.m).length;if(n){{const tx=`• ${shortM(m.m)} ${n} จุด`;let sz=19;while(sz>15&&(x.font=F(sz),x.measureText(tx).width>cw-14))sz--;wrapAt(tx,cw-14,sz).forEach((t,j)=>{T(x,t,cx0+(j?22:8),y,{s:sz});y+=26})}}});
+   y+=14;T(x,'ตามผู้รับผิดชอบ',cx0,y,{s:21,b:1});y+=30;
+   WHO.forEach(w=>{const n=L.filter(p=>whosOf(p).includes(w)).length;if(n){T(x,`• ${w}  ${n} จุด`,cx0+8,y,{s:19});y+=26}});
+   ['สีหมุด = ผู้รับผิดชอบ','(เลขตรงกับลำดับในตาราง)'].forEach((t,i)=>T(x,t,cx0,756+i*24,{s:17}));
+   WHO.forEach((w,i)=>{const lx=cx0+10+(i%2)*140,ly=818+Math.floor(i/2)*28;x.fillStyle=WC[w];x.beginPath();x.arc(lx,ly,9,0,7);x.fill();T(x,w,lx+16,ly,{s:18})});
+   y0=910}
   tHead(x,y0);const base=k==0?0:CAP1+(k-1)*CAPN;let yy=y0+50;rows.forEach((p,i)=>{tRow(x,yy,base+i+1,p,pl);yy+=72});
   if(k==ch.length-1){for(let j=rows.length;j<Math.min(lim(k),rows.length+5);j++){tRow(x,yy,base+j+1,null,pl);yy+=72}}
   pages.push(cv)});
